@@ -125,12 +125,22 @@ public class EntryTypeDataHandler implements IPersistentDataHandler
             return;
         }
             
+        // The step is displayed again (error, iteration, previous step...): its answers, the pre-filled one included, are kept as they are
+        final int nIdQuestion = question.getId( );
+        final int nIdStep = question.getIdStep( );
+        List<FormQuestionResponse> listResponsesOfStep = formResponseManager.findAllResponses( ).stream( )
+                .filter( r -> r.getQuestion( ) != null && r.getQuestion( ).getIdStep( ) == nIdStep ).collect( Collectors.toList( ) );
+        if ( listResponsesOfStep.stream( ).anyMatch( r -> r.getQuestion( ).getId( ) == nIdQuestion ) )
+        {
+            return;
+        }
+
         Response response = new Response( );
         response.setEntry( entry );
         response.setResponseValue( (String) data );
         response.setIterationNumber( -1 );
         
-        List<FormQuestionResponse> listResponsesTemp = new ArrayList<>( );
+        List<FormQuestionResponse> listResponsesTemp = new ArrayList<>( listResponsesOfStep );
         FormQuestionResponse formQuestionResponse = new FormQuestionResponse( );
         formQuestionResponse.setQuestion( question );
         formQuestionResponse.setIdStep( question.getIdStep( ) );
